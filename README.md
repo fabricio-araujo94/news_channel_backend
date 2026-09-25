@@ -9,7 +9,7 @@ Este projeto é um backend automatizado para um canal de notícias que agrega fe
 - **Agregação de Feeds RSS**: Coleta notícias de múltiplas fontes RSS configuradas.
 - **Publicação no Telegram**: Envia mensagens formatadas para um canal do Telegram.
 - **Controle de Duplicatas**: Verifica e armazena links já publicados para evitar republicações.
-- **Limpeza Automática**: Remove links antigos (mais de 30 dias) para manter o banco limpo.
+- **Limpeza Automática**: Remove links antigos (mais de 3 dias) para manter o banco limpo.
 - **Processamento Seguro**: Trata erros de parsing e conexões com retry.
 
 ## Pré-requisitos
@@ -65,14 +65,14 @@ SUPABASE_KEY=sua_chave_do_supabase
 
 ### 2. Banco de Dados Supabase
 
-Execute o script SQL `init.sql` no seu projeto Supabase para criar a tabela necessária:
+Execute o script SQL `db/init_db.sql` no seu projeto Supabase para criar a tabela necessária:
 
 - Acesse o painel do Supabase > SQL Editor
-- Cole e execute o conteúdo do arquivo `init.sql`
+- Cole e execute o conteúdo do arquivo `db/init_db.sql`
 
 ### 3. Feeds RSS
 
-O arquivo `feeds.json` contém a lista de feeds a serem monitorados. Você pode editar este arquivo para adicionar ou remover fontes:
+O arquivo `data/feeds.json` contém a lista de feeds a serem monitorados. Você pode editar este arquivo para adicionar ou remover fontes:
 
 ```json
 {
@@ -116,9 +116,10 @@ Exemplo de cron (Linux/Mac):
 - `logger.py`: Configuração do logger
 - `data/feeds.json`: Configuração dos feeds RSS
 - `db/init_db.sql`: Schema do banco de dados
-- `rss/feed_processor`: Processamento dos feeds RSS
+- `rss/feed_processor.py`: Processamento dos feeds RSS
 - `services/`: Interação com os serviços do Supabase e do Telegram
 - `utils/`: Funções para manipulação de tempo e texto
+- `tests/`: Suíte de testes automatizados com pytest
 - `requirements.txt`: Dependências Python
 - `README.md`: Este arquivo
 
