@@ -53,7 +53,7 @@ def process_feed(session, feed_info: Dict, posted_links: Set[str]):
             f"📰 <b>{html.escape(name)}</b>\n\n"
             f"<b>{title}</b>\n\n"
             f"{clean_text}\n\n"
-            f"🔗 <a href='{link}'>Read more</a>"
+            f"🔗 <a href='{html.escape(link, quote=True)}'>Read more</a>"
         )
 
         if send_message(session, CHANNEL, message):
