@@ -1,7 +1,6 @@
 import html
 import time
 import feedparser
-from threading import Lock
 from typing import Dict, Set
 
 from config import CHANNEL, MAX_ITEMS_PER_FEED
@@ -10,8 +9,6 @@ from services.telegram_service import send_message
 from services.supabase_service import save_posted
 from utils.text import clean_summary
 from utils.date import is_recent
-
-lock = Lock()
 
 
 def process_feed(session, feed_info: Dict, posted_links: Set[str]):
@@ -36,9 +33,8 @@ def process_feed(session, feed_info: Dict, posted_links: Set[str]):
         if not link:
             continue
 
-        with lock:
-            if link in posted_links:
-                continue
+        if link in posted_links:
+            continue
 
         if not is_recent(entry):
             continue
@@ -58,7 +54,6 @@ def process_feed(session, feed_info: Dict, posted_links: Set[str]):
 
         if send_message(session, CHANNEL, message):
             if save_posted(link, name, title_raw):
-                with lock:
-                    posted_links.add(link)
+                posted_links.add(link)
 
         time.sleep(2)
