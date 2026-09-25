@@ -33,7 +33,3 @@ jobs:
       - name: Run the Bot
         run: python main.py
 
-      - name: Debug CHANNEL
-        run: |
-          echo "CHANNEL: '$TELEGRAM_CHANNEL'"
-
