@@ -1,146 +1,147 @@
-# Canal de Notícias Backend
+# News Channel Backend
 
-## Descrição
+## Description
 
-Este projeto é um backend automatizado para um canal de notícias que agrega feeds RSS de diversas fontes de notícias brasileiras. Ele processa as notícias mais recentes, evita duplicatas e publica automaticamente as novas entradas em um canal do Telegram. Utiliza o Supabase como banco de dados para rastrear os links já publicados.
+This project is an automated backend for a news channel that aggregates RSS feeds from multiple Brazilian news sources. It processes the latest news, prevents duplicates, and automatically publishes new entries to a Telegram channel. It uses Supabase as a database to keep track of already published links.
 
-## Funcionalidades
+## Features
 
-- **Agregação de Feeds RSS**: Coleta notícias de múltiplas fontes RSS configuradas.
-- **Publicação no Telegram**: Envia mensagens formatadas para um canal do Telegram.
-- **Controle de Duplicatas**: Verifica e armazena links já publicados para evitar republicações.
-- **Limpeza Automática**: Remove links antigos (mais de 3 dias) para manter o banco limpo.
-- **Processamento Seguro**: Trata erros de parsing e conexões com retry.
+- **RSS Feed Aggregation**: Collects news from multiple configured RSS sources.
+- **Telegram Publishing**: Sends formatted messages to a Telegram channel.
+- **Duplicate Prevention**: Checks and stores published links to prevent republication.
+- **Automatic Cleanup**: Removes old links (older than 3 days) to keep the database lightweight.
+- **Resilient Processing**: Handles parsing errors and connection retries gracefully.
 
-## Pré-requisitos
+## Prerequisites
 
-- Python 3.8 ou superior
-- Conta no [Supabase](https://supabase.com/) para o banco de dados
-- Bot do Telegram (obtenha o token via [@BotFather](https://t.me/botfather))
+- Python 3.8 or higher
+- A [Supabase](https://supabase.com/) account for the database
+- A Telegram Bot (get the token via [@BotFather](https://t.me/botfather))
 
-## Instalação
+## Installation
 
-1. **Clone o repositório**:
+1. **Clone the repository**:
    ```bash
-   git clone <url-do-repositorio>
-   cd canal_de_noticias_backend
+   git clone <repository-url>
+   cd news_channel_backend
    ```
 
-2. **Crie um ambiente virtual**:
+2. **Create a virtual environment**:
    ```bash
    python -m venv venv
    ```
 
-3. **Ative o ambiente virtual**:
-   - No Windows:
+3. **Activate the virtual environment**:
+   - On Windows:
      ```bash
      venv\Scripts\activate
      ```
-   - No Linux/Mac:
+   - On Linux/macOS:
      ```bash
      source venv/bin/activate
      ```
 
-4. **Instale as dependências**:
+4. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-## Configuração
+## Configuration
 
-### 1. Arquivo de Ambiente (.env)
+### 1. Environment Variables (.env)
 
-Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
+Create a `.env` file in the root directory of the project with the following variables:
 
 ```env
-TELEGRAM_CHANNEL=nome_ou_id_do_seu_canal
-TELEGRAM_TOKEN=seu_token_do_bot_telegram
-SUPABASE_URL=sua_url_do_supabase
-SUPABASE_KEY=sua_chave_do_supabase
+TELEGRAM_CHANNEL=your_channel_name_or_id
+TELEGRAM_TOKEN=your_telegram_bot_token
+SUPABASE_URL=your_supabase_url
+SUPABASE_KEY=your_supabase_key
 ```
-- `TELEGRAM_CHANNEL`: Nome do seu canal (se for público) ou o ID.
-- `TELEGRAM_TOKEN`: Token do seu bot do Telegram.
-- `SUPABASE_URL`: URL do seu projeto Supabase (encontrada em Settings > API).
-- `SUPABASE_KEY`: Chave anon/public do Supabase (encontrada em Settings > API).
 
-### 2. Banco de Dados Supabase
+- `TELEGRAM_CHANNEL`: Your channel username (for public channels) or channel ID.
+- `TELEGRAM_TOKEN`: Your Telegram bot token.
+- `SUPABASE_URL`: Your Supabase project URL (found under Settings > API).
+- `SUPABASE_KEY`: Your Supabase anon/public API key (found under Settings > API).
 
-Execute o script SQL `db/init_db.sql` no seu projeto Supabase para criar a tabela necessária:
+### 2. Supabase Database
 
-- Acesse o painel do Supabase > SQL Editor
-- Cole e execute o conteúdo do arquivo `db/init_db.sql`
+Run the SQL script `db/init_db.sql` in your Supabase project to create the required table:
 
-### 3. Feeds RSS
+- Go to your Supabase dashboard > SQL Editor
+- Paste and execute the contents of `db/init_db.sql`
 
-O arquivo `data/feeds.json` contém a lista de feeds a serem monitorados. Você pode editar este arquivo para adicionar ou remover fontes:
+### 3. RSS Feeds
+
+The file `data/feeds.json` contains the list of feeds to be monitored. You can edit this file to add or remove sources:
 
 ```json
 {
   "feeds": [
     {
-      "name": "Nome da Fonte",
-      "url": "https://exemplo.com/feed/"
+      "name": "Source Name",
+      "url": "https://example.com/feed/"
     }
   ]
 }
 ```
 
-## Uso
+## Usage
 
-Após a configuração, execute o script principal:
+After configuration, run the main script:
 
 ```bash
 python main.py
 ```
 
-O bot irá:
-- Carregar os links já publicados do Supabase
-- Limpar links antigos
-- Processar cada feed RSS
-- Publicar novas notícias no canal do Telegram
-- Salvar os novos links no banco
+The bot will:
+- Load already published links from Supabase
+- Clean up old links
+- Process each RSS feed
+- Publish new items to the Telegram channel
+- Save the newly published links to the database
 
-### Execução Contínua
+### Scheduled Execution
 
-Para manter o bot rodando continuamente (ex: a cada hora), use um agendador como cron no Linux ou Task Scheduler no Windows.
+To run the bot continuously or periodically (e.g., every hour), use a task scheduler such as `cron` on Linux or Task Scheduler on Windows.
 
-Exemplo de cron (Linux/Mac):
+Example cron configuration (Linux/macOS):
 ```bash
-0 * * * * /caminho/para/venv/bin/python /caminho/para/main.py
+0 * * * * /path/to/venv/bin/python /path/to/main.py
 ```
 
-## Estrutura do Projeto
+## Project Structure
 
-- `main.py`: Script principal
-- `config.py`: Carregamento das variáveis de ambiente e constantes
-- `logger.py`: Configuração do logger
-- `data/feeds.json`: Configuração dos feeds RSS
-- `db/init_db.sql`: Schema do banco de dados
-- `rss/feed_processor.py`: Processamento dos feeds RSS
-- `services/`: Interação com os serviços do Supabase e do Telegram
-- `utils/`: Funções para manipulação de tempo e texto
-- `tests/`: Suíte de testes automatizados com pytest
-- `requirements.txt`: Dependências Python
-- `README.md`: Este arquivo
+- `main.py`: Main entry point script
+- `config.py`: Environment variable loading and configuration constants
+- `logger.py`: Logger configuration
+- `data/feeds.json`: RSS feeds configuration
+- `db/init_db.sql`: Database schema definition
+- `rss/feed_processor.py`: RSS feed parsing and processing logic
+- `services/`: Telegram and Supabase service integrations
+- `utils/`: Helpers for text and date/time manipulation
+- `tests/`: Automated test suite with pytest
+- `requirements.txt`: Python dependencies
+- `README.md`: Project documentation
 
-## Dependências
+## Dependencies
 
-- `feedparser`: Para parsing de feeds RSS
-- `requests`: Para chamadas à API do Telegram
-- `beautifulsoup4`: Para limpeza de HTML nos resumos
-- `python-dotenv`: Para carregamento de variáveis de ambiente
-- `supabase`: Cliente Python para Supabase
+- `feedparser`: Parses RSS feeds
+- `requests`: Handles Telegram API requests
+- `beautifulsoup4`: Strips and cleans HTML from summaries
+- `python-dotenv`: Loads environment variables from `.env`
+- `supabase`: Official Python client for Supabase
 
-## Logs
+## Logging
 
-O script utiliza logging para registrar atividades. Os logs incluem:
-- Conexão com Supabase
-- Processamento de feeds
-- Envios de mensagens
-- Erros e warnings
+The project uses Python's standard `logging` module to track activities, including:
+- Supabase connection status
+- Feed processing events
+- Telegram message dispatching
+- Errors and warnings
 
-## Tratamento de Erros
+## Error Handling
 
-- Retry automático para falhas de envio no Telegram
-- Validação de feeds malformados
-- Continuação do processamento mesmo com erros em feeds individuais
+- Automatic retries on Telegram send failures
+- Resilient parsing for malformed feeds
+- Continued execution across feeds even if an individual feed fails
